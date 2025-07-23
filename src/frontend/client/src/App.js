@@ -4,7 +4,6 @@ import "./App.css";
 
 import HomePage from "./components/HomePage"; // ✅ New homepage
 import UploadComponent from "./features";     // ✅ Upload page
-import ViewFiles from "./features/ViewFile";  // ✅ View files
 
 function App() {
   return (
@@ -12,7 +11,6 @@ function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />          {/* ✅ Home Page */}
         <Route path="/upload" element={<UploadComponent />} />
-        <Route path="/view" element={<ViewFiles />} />
       </Routes>
     </Router>
   );
