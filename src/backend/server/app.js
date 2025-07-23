@@ -4,6 +4,8 @@ var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 var cors = require('cors');
 
+var app = express();
+
 // Variables for Okta integration
 var session = require('express-session');
 var passport = require('passport');
@@ -16,13 +18,17 @@ var usersRouter = require('./routes/users');
 require('dotenv').config();
 const PORT = process.env.PORT || 5000;
 const OKTA_DOMAIN = process.env.OKTA_DOMAIN;
+const OKTA_CLIENT_ID = process.env.OKTA_CLIENT_ID;
+const OKTA_CLIENT_SECRET = process.env.OKTA_CLIENT_SECRET;
+
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Okta implementation
 app.use(session({
     secret: 'CanYouLookTheOtherWay',
     resave: false,
     saveUninitialized: true,
-    cookie: { httpOnly: true }
+    //cookie: { httpOnly: true }
 }));
 
 app.use(passport.initialize());
@@ -34,8 +40,8 @@ passport.use('oidc', new Strategy({
     authorizationURL: `https://${OKTA_DOMAIN}/auth2/v1/authorize`,
     tokenURL: `https://${OKTA_DOMAIN}/oauth2/v1/token`,
     userInfoURL: `https://${OKTA_DOMAIN}/oauth2/v1/userinfo`,
-    clientID: process.env.OKTA_CLIENT_ID,
-    clientSecret: process.env.OKTA_CLIENT_SECRET,
+    clientID: `${OKTA_CLIENT_ID}`,
+    clientSecret: `${OKTA_CLIENT_SECRET}`,
     callbackURL: `http://localhost:${PORT}/authorization-code/callback`,
     scope: 'openid profile'
 }, (issuer, profile, done) => {
@@ -57,7 +63,6 @@ app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
-app.use(express.static(path.join(__dirname, 'public')));
 
 app.use(cors({
     origin: 'http://localhost:3000',
