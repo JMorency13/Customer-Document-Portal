@@ -3,6 +3,7 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 var cors = require('cors');
+const { ensureSignedIn } = require('./middleware/authentication');
 
 var app = express();
 
@@ -28,7 +29,7 @@ app.use(session({
     secret: 'CanYouLookTheOtherWay',
     resave: false,
     saveUninitialized: true,
-    //cookie: { httpOnly: true }
+    cookie: { httpOnly: true }
 }));
 
 app.use(passport.initialize());
@@ -37,7 +38,7 @@ app.use(passport.session());
 // set up passport
 passport.use('oidc', new Strategy({
     issuer: `https://${OKTA_DOMAIN}`,
-    authorizationURL: `https://${OKTA_DOMAIN}/auth2/v1/authorize`,
+    authorizationURL: `https://${OKTA_DOMAIN}/oauth2/v1/authorize`,
     tokenURL: `https://${OKTA_DOMAIN}/oauth2/v1/token`,
     userInfoURL: `https://${OKTA_DOMAIN}/oauth2/v1/userinfo`,
     clientID: `${OKTA_CLIENT_ID}`,
@@ -55,9 +56,6 @@ passport.serializeUser((user, next) => {
 passport.deserializeUser((obj, next) => {
     next(null, obj);
 });
-
-
-var app = express();
 
 app.use(logger('dev'));
 app.use(express.json());
@@ -90,14 +88,17 @@ app.post('/signout', (req, res) => {
 app.use('/authorization-code/callback',
     passport.authenticate('oidc', { failureMessage: true, failWithError: true }),
     (req, res) => {
-        res.redirect('/profile');
+        res.redirect('/upload');
     }
 );
 
-app.use('/profile', (req, res) => {
-    res.render('profile', { authenticated: req.isAuthenticated(), user: req.user });
-});
-
+app.get(
+    '/upload',
+    ensureSignedIn,
+    (req, res) => {
+        res.redirect('http://localhost:3000/upload');
+    }
+);
 
 app.listen(PORT, () =>
     console.log(`🚀 Server listening on http://localhost:${PORT}`)

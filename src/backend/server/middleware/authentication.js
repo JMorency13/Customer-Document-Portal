@@ -4,3 +4,5 @@ function ensureSignedIn(req, res, next) {
     }
     res.redirect('/signin')
 }
+
+module.exports = { ensureSignedIn };
