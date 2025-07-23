@@ -1,10 +1,55 @@
-var express = require('express');
+﻿var express = require('express');
 var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
+var cors = require('cors');
+
+// Variables for Okta integration
+var session = require('express-session');
+var passport = require('passport');
+var { Strategy } = require('passport-openidconnect');
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
+
+// .env configurations
+require('dotenv').config();
+const PORT = process.env.PORT || 5000;
+const OKTA_DOMAIN = process.env.OKTA_DOMAIN;
+
+// Okta implementation
+app.use(session({
+    secret: 'CanYouLookTheOtherWay',
+    resave: false,
+    saveUninitialized: true,
+    cookie: { httpOnly: true }
+}));
+
+app.use(passport.initialize());
+app.use(passport.session());
+
+// set up passport
+passport.use('oidc', new Strategy({
+    issuer: `https://${OKTA_DOMAIN}`,
+    authorizationURL: `https://${OKTA_DOMAIN}/auth2/v1/authorize`,
+    tokenURL: `https://${OKTA_DOMAIN}/oauth2/v1/token`,
+    userInfoURL: `https://${OKTA_DOMAIN}/oauth2/v1/userinfo`,
+    clientID: process.env.OKTA_CLIENT_ID,
+    clientSecret: process.env.OKTA_CLIENT_SECRET,
+    callbackURL: `http://localhost:${PORT}/authorization-code/callback`,
+    scope: 'openid profile'
+}, (issuer, profile, done) => {
+    return done(null, profile);
+}));
+
+passport.serializeUser((user, next) => {
+    next(null, user);
+});
+
+passport.deserializeUser((obj, next) => {
+    next(null, obj);
+});
+
 
 var app = express();
 
@@ -14,7 +59,43 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.use(cors({
+    origin: 'http://localhost:3000',
+    credentials: true
+}));
+
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
+
+// Okta signin/signout logic
+app.use('/signin', passport.authenticate('oidc'));
+
+app.post('/signout', (req, res) => {
+    req.logout(err => {
+        if (err) { return next(err); }
+        let params = {
+            id_token_hint: '',
+            post_signout_redirect_uri: 'http://localhost:3000/'
+        }
+        res.redirect('/');
+        req.session.destroy();
+    });
+});
+
+app.use('/authorization-code/callback',
+    passport.authenticate('oidc', { failureMessage: true, failWithError: true }),
+    (req, res) => {
+        res.redirect('/profile');
+    }
+);
+
+app.use('/profile', (req, res) => {
+    res.render('profile', { authenticated: req.isAuthenticated(), user: req.user });
+});
+
+
+app.listen(PORT, () =>
+    console.log(`🚀 Server listening on http://localhost:${PORT}`)
+);
 
 module.exports = app;
