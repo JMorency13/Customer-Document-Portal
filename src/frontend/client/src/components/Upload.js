@@ -16,19 +16,20 @@ import {
   TableRow,
   Paper,
 } from "@mui/material";
+import Layout from "../components/Layout";
 import { uploadDocument } from "../utils/services";
 
-const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
 const ACCEPTED_FORMATS = [
   "application/pdf",
   "text/plain",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document", // DOCX
-  "application/vnd.openxmlformats-officedocument.presentationml.presentation", // PPTX
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", // XLSX
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 ];
 
-function FileUpload(props) {
-  // const [files, setFiles] = useState([]);
+function UploadComponent() {
+  const [files, setFiles] = useState([]);
   const [uploadProgress, setUploadProgress] = useState({});
   const [errorMessages, setErrorMessages] = useState([]);
 
@@ -37,17 +38,10 @@ function FileUpload(props) {
     const errors = [];
 
     rejectedFiles.forEach((file) => {
-      if (file.errors[0].code === "file-too-large") {
-        errors.push({
-          id: Date.now() + Math.random(),
-          message: `File ${file.file.name} exceeds the 50MB limit.`,
-        });
-      } else {
-        errors.push({
-          id: Date.now() + Math.random(),
-          message: `File ${file.file.name} is not a supported format.`,
-        });
-      }
+      const reason = file.errors[0]?.code === "file-too-large"
+        ? `File ${file.file.name} exceeds the 50MB limit.`
+        : `File ${file.file.name} is not a supported format.`;
+      errors.push({ id: Date.now() + Math.random(), message: reason });
     });
 
     acceptedFiles.forEach((file) => {
@@ -68,10 +62,10 @@ function FileUpload(props) {
     });
 
     if (errors.length > 0) {
-      setErrorMessages((prevErrors) => [...prevErrors, ...errors]);
+      setErrorMessages((prev) => [...prev, ...errors]);
     }
 
-    props?.setFiles((prevFiles) => [...prevFiles, ...validFiles]);
+    setFiles((prev) => [...prev, ...validFiles]);
   };
 
   const { getRootProps, getInputProps } = useDropzone({
@@ -79,150 +73,153 @@ function FileUpload(props) {
     accept: ACCEPTED_FORMATS.join(","),
     maxSize: MAX_FILE_SIZE,
   });
- 
-  const handleUpload = () => {
-  props?.files.forEach((fileObj, index) => {
-    const formData = new FormData();
-    formData.append('file', fileObj.file);
 
-    fetch('http://localhost:5000/documents/upload', {
-      method: 'POST',
-      body: formData,
-    })
-      .then(res => res.json())
-      .then(data => {
-        setUploadProgress((prevProgress) => ({
-          ...prevProgress,
-          [fileObj.name]: 100,
-        }));
+  const handleUpload = () => {
+    files.forEach((fileObj) => {
+      const formData = new FormData();
+      formData.append("file", fileObj.file);
+
+      fetch("http://localhost:5001/documents/upload", {
+        method: "POST",
+        body: formData,
       })
-      .catch(err => {
-        setErrorMessages((prevErrors) => [
-          ...prevErrors,
-          {
-            id: Date.now() + Math.random(),
-            message: `Upload failed for ${fileObj.name}: ${err.message}`,
-          },
-        ]);
-      });
-  });
-};
- 
+        .then((res) => res.json())
+        .then(() => {
+          setUploadProgress((prev) => ({
+            ...prev,
+            [fileObj.name]: 100,
+          }));
+        })
+        .catch((err) => {
+          setErrorMessages((prev) => [
+            ...prev,
+            {
+              id: Date.now() + Math.random(),
+              message: `Upload failed for ${fileObj.name}: ${err.message}`,
+            },
+          ]);
+        });
+    });
+  };
+
   const handleRetry = (fileName) => {
-    setUploadProgress((prevProgress) => ({
-      ...prevProgress,
-      [fileName]: 0,
-    }));
+    setUploadProgress((prev) => ({ ...prev, [fileName]: 0 }));
     handleUpload();
   };
 
   const handleSnackbarClose = (id) => {
-    setErrorMessages((prevErrors) =>
-      prevErrors.filter((error) => error.id !== id)
-    );
+    setErrorMessages((prev) => prev.filter((e) => e.id !== id));
   };
 
   return (
-    <Box p={2}>
-      <Typography variant="h5" gutterBottom>
-        Drag and Drop File Upload
-      </Typography>
-      <Box
-        {...getRootProps()}
-        sx={{
-          border: "2px dashed #ccc",
-          borderRadius: "8px",
-          padding: "20px",
-          textAlign: "center",
-          cursor: "pointer",
-          mb: 2,
-        }}
-      >
-        <input {...getInputProps()} />
-        <Typography>
-          Drag and drop files here, or click to select files
+    <Layout>
+      <Box p={2}>
+        <Typography variant="h5" gutterBottom>
+          Drag and Drop File Upload
         </Typography>
-        <Typography variant="caption">
-          (Accepted formats: PDF, TXT, DOCX, PPTX, XLSX. Max size: 50MB)
-        </Typography>
-      </Box>
 
-      <TableContainer component={Paper} sx={{ mt: 2 }}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>Filename</TableCell>
-              <TableCell>File Type</TableCell>
-              <TableCell>File Size (MB)</TableCell>
-              <TableCell>Status</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {props?.files.map((fileObj, index) => (
-              <TableRow key={index}>
-                <TableCell>
-                  <TextField
-                    variant="outlined"
-                    size="small"
-                    fullWidth
-                    value={fileObj.name}
-                    onChange={(e) => {
-                      const newFiles = [...props?.files];
-                      newFiles[index].name = e.target.value;
-                      props?.setFiles(newFiles);
-                    }}
-                  />
-                </TableCell>
-                <TableCell>{fileObj.type}</TableCell>
-                <TableCell>
-                  {(fileObj.size / (1024 * 1024)).toFixed(2)}
-                </TableCell>
-                <TableCell>
-                  {uploadProgress[fileObj.name] === 100 ? (
-                    <Typography variant="body2" color="green">
-                      Upload Complete
-                    </Typography>
-                  ) : (
-                    <>
-                      <LinearProgress
-                        variant="determinate"
-                        value={uploadProgress[fileObj.name] || 0}
-                        sx={{ mb: 1 }}
-                      />
-                      <Button
-                        variant="text"
-                        onClick={() => handleRetry(fileObj.name)}
-                      >
-                        Retry
-                      </Button>
-                    </>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-
-      {errorMessages.map((error, index) => (
-        <Snackbar
-          key={error.id}
-          open={true}
-          autoHideDuration={6000}
-          onClose={() => handleSnackbarClose(error.id)}
-          anchorOrigin={{ vertical: "top", horizontal: "right" }}
+        <Box
+          {...getRootProps()}
           sx={{
-            top: `${8 + index * 60}px !important`, // Adjust vertical spacing dynamically
+            border: "2px dashed #ccc",
+            borderRadius: "8px",
+            padding: "20px",
+            textAlign: "center",
+            cursor: "pointer",
+            mb: 2,
           }}
         >
-          <Alert onClose={() => handleSnackbarClose(error.id)} severity="error">
-            {error.message}
-          </Alert>
-        </Snackbar>
-      ))}
-    </Box>
+          <input {...getInputProps()} />
+          <Typography>
+            Drag and drop files here, or click to select files
+          </Typography>
+          <Typography variant="caption">
+            (Accepted formats: PDF, TXT, DOCX, PPTX, XLSX. Max size: 50MB)
+          </Typography>
+        </Box>
+
+        <Button
+          variant="contained"
+          sx={{
+            backgroundColor: "#cc0000",
+            mb: 2,
+            "&:hover": { backgroundColor: "#a80000" },
+          }}
+          onClick={handleUpload}
+          disabled={files.length === 0}
+        >
+          Upload Files
+        </Button>
+
+        <TableContainer component={Paper} sx={{ mt: 2 }}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Filename</TableCell>
+                <TableCell>File Type</TableCell>
+                <TableCell>File Size (MB)</TableCell>
+                <TableCell>Status</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {files.map((fileObj, index) => (
+                <TableRow key={index}>
+                  <TableCell>
+                    <TextField
+                      variant="outlined"
+                      size="small"
+                      fullWidth
+                      value={fileObj.name}
+                      onChange={(e) => {
+                        const newFiles = [...files];
+                        newFiles[index].name = e.target.value;
+                        setFiles(newFiles);
+                      }}
+                    />
+                  </TableCell>
+                  <TableCell>{fileObj.type}</TableCell>
+                  <TableCell>{(fileObj.size / (1024 * 1024)).toFixed(2)}</TableCell>
+                  <TableCell>
+                    {uploadProgress[fileObj.name] === 100 ? (
+                      <Typography variant="body2" color="green">
+                        Upload Complete
+                      </Typography>
+                    ) : (
+                      <>
+                        <LinearProgress
+                          variant="determinate"
+                          value={uploadProgress[fileObj.name] || 0}
+                          sx={{ mb: 1 }}
+                        />
+                        <Button variant="text" onClick={() => handleRetry(fileObj.name)}>
+                          Retry
+                        </Button>
+                      </>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+
+        {errorMessages.map((error, index) => (
+          <Snackbar
+            key={error.id}
+            open={true}
+            autoHideDuration={6000}
+            onClose={() => handleSnackbarClose(error.id)}
+            anchorOrigin={{ vertical: "top", horizontal: "right" }}
+            sx={{ top: `${8 + index * 60}px !important` }}
+          >
+            <Alert onClose={() => handleSnackbarClose(error.id)} severity="error">
+              {error.message}
+            </Alert>
+          </Snackbar>
+        ))}
+      </Box>
+    </Layout>
   );
 }
 
-export default FileUpload;
-
+export default UploadComponent;

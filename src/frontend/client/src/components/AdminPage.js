@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  Box,
   Typography,
   Container,
   Table,
@@ -13,6 +12,7 @@ import {
   IconButton,
 } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import Layout from "../components/Layout";
 
 const mockDocuments = [
   {
@@ -40,8 +40,8 @@ const mockDocuments = [
 
 const AdminPage = () => {
   return (
-    <Box sx={{ backgroundColor: "#f4f6f8", minHeight: "100vh", py: 6 }}>
-      <Container maxWidth="lg">
+    <Layout>
+      <Container maxWidth="lg" sx={{ pt: 6, pb: 10 }}>
         <Typography variant="h4" fontWeight={700} gutterBottom>
           Admin Dashboard: Uploaded Documents
         </Typography>
@@ -90,7 +90,7 @@ const AdminPage = () => {
           </Table>
         </TableContainer>
       </Container>
-    </Box>
+    </Layout>
   );
 };
 
