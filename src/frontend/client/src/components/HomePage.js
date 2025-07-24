@@ -14,17 +14,17 @@ const HomePage = () => {
     {
       title: "Upload Documents",
       desc: "Quickly upload required documents in various formats.",
-      img: "", // 🔁 Replace with your image path or URL
+      img: "/images/upload.png", // 🔁 Replace with your image path or URL
     },
     {
       title: "Secure Storage",
       desc: "Your data is encrypted and stored securely.",
-      img: "/images/secure-icon.png", // 🔁 Replace with your image path or URL
+      img: "/images/security.png", // 🔁 Replace with your image path or URL
     },
     {
       title: "View Files",
-      desc: "Easily track, rename, or re-download previously uploaded files.",
-      img: "/images/view-icon.png", // 🔁 Replace with your image path or URL
+      desc: "Easily track, rename, or download previously uploaded files.",
+      img: "/images/document.png", // 🔁 Replace with your image path or URL
     },
   ];
 
@@ -100,16 +100,15 @@ const HomePage = () => {
         <Grid container spacing={6} justifyContent="center">
           {cardData.map((item, i) => (
             <Grid item xs={12} sm={6} md={4} key={i}>
-              <Card
-                sx={{
-                  height: "100%",
-                  p: 3,
-                  borderRadius: 4,
-                  textAlign: "center",
-                  boxShadow: 2,
-                  maxWidth: 320,
-                  margin: "0 auto",
-                }}
+            <Card
+            sx={{
+            p: 2, // smaller padding
+            borderRadius: 3,
+            textAlign: "center",
+            boxShadow: 1,
+            maxWidth: 275, // smaller width
+            margin: "0 auto",
+        }}
               >
                 <CardContent>
                   <img
