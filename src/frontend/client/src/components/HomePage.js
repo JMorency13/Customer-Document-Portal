@@ -31,66 +31,79 @@ const HomePage = () => {
 
   return (
     <Layout>
-      {/* Hero Section */}
-      <Container maxWidth="md" sx={{ mt: 12, textAlign: "center" }}>
-        <Typography variant="h3" fontWeight={700} gutterBottom>
-          Welcome to RyderDocs!
-        </Typography>
-        <Typography variant="h6" color="text.secondary" sx={{ mb: 4 }}>
-          Ryder's one-stop shop to securely upload and manage business-critical documents.
-        </Typography>
-        <Button
-          variant="contained"
-          size="large"
-          href="/upload"
-          sx={{
-            backgroundColor: "#cc0000",
-            px: 5,
-            py: 1.5,
-            fontSize: "1rem",
-            borderRadius: 2,
-            "&:hover": { backgroundColor: "#a80000" },
-          }}
-        >
-          Upload My Documents
-        </Button>
-      </Container>
+      {/* Background wrapper */}
+      <Box
+        sx={{
+          backgroundImage: `url("/images/Background.avif")`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+          minHeight: "100vh",
+          width: "100%",
+        }}
+      >
+        {/* Hero Section */}
+        <Container maxWidth="md" sx={{ pt: 12, textAlign: "center", color: "black" }}>
+          <Typography variant="h3" fontWeight={700} gutterBottom>
+            Welcome to RyderDocs!
+          </Typography>
+          <Typography variant="h6" sx={{ mb: 4 }}>
+            Ryder's one-stop shop to securely upload and manage business-critical documents.
+          </Typography>
+          <Button
+            variant="contained"
+            size="large"
+            href="/upload"
+            sx={{
+              backgroundColor: "#cc0000",
+              px: 5,
+              py: 1.5,
+              fontSize: "1rem",
+              borderRadius: 2,
+              "&:hover": { backgroundColor: "#a80000" },
+            }}
+          >
+            Upload My Documents
+          </Button>
+        </Container>
 
-      {/* Info Cards Section */}
-      <Container maxWidth="lg" sx={{ mt: 10, pb: 12 }}>
-        <Grid container spacing={6} justifyContent="center">
-          {cardData.map((item, i) => (
-            <Grid item xs={12} sm={6} md={4} key={i}>
-              <Card
-                sx={{
-                  p: 2,
-                  borderRadius: 3,
-                  textAlign: "center",
-                  boxShadow: 1,
-                  maxWidth: 275,
-                  margin: "0 auto",
-                }}
-              >
-                <CardContent>
-                  <img
-                    src={item.img}
-                    alt={item.title}
-                    style={{
-                      height: 64,
-                      marginBottom: 16,
-                      objectFit: "contain",
-                    }}
-                  />
-                  <Typography variant="h6" fontWeight={700} gutterBottom>
-                    {item.title}
-                  </Typography>
-                  <Typography color="text.secondary">{item.desc}</Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-      </Container>
+        {/* Info Cards Section */}
+        <Container maxWidth="lg" sx={{ mt: 10, pb: 12 }}>
+          <Grid container spacing={6} justifyContent="center">
+            {cardData.map((item, i) => (
+              <Grid item xs={12} sm={6} md={4} key={i}>
+                <Card
+                  sx={{
+                    p: 2,
+                    borderRadius: 3,
+                    textAlign: "center",
+                    boxShadow: 1,
+                    maxWidth: 275,
+                    margin: "0 auto",
+                    backgroundColor: "rgba(255, 255, 255, 0.95)",
+                  }}
+                >
+                  <CardContent>
+                    <img
+                      src={item.img}
+                      alt={item.title}
+                      style={{
+                        height: 64,
+                        marginBottom: 16,
+                        objectFit: "contain",
+                      }}
+                    />
+                    <Typography variant="h6" fontWeight={700} gutterBottom>
+                      {item.title}
+                    </Typography>
+                    <Typography color="text.secondary">{item.desc}</Typography>
+                  </CardContent>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+        </Container>
+      </Box>
     </Layout>
   );
 };
