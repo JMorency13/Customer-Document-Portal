@@ -1,22 +1,22 @@
 import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import "./App.css";
-
-import HomePage from "./components/HomePage"; // ✅ New homepage
-import UploadComponent from "./features/";     // ✅ Upload page
+import HomePage from "./components/HomePage";
+import UploadComponent from "./features/";  
 import AdminPage from "./components/AdminPage.js";
+import PrivateRoute from "./components/PrivateRoute";
+import ViewFilesSection from "./components/viewfile";
 
-function App() {
+export default function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<HomePage />} />          {/* ✅ Home Page */}
-        <Route path="/upload" element={<UploadComponent />} />
-        <Route path="/admin" element={<AdminPage />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/upload" element={<PrivateRoute> <UploadComponent /> </PrivateRoute>} />
+        <Route path="/admin" element={<PrivateRoute> <AdminPage /> </PrivateRoute>} />
+        <Route path="/view" element={<PrivateRoute> <ViewFilesSection /> </PrivateRoute>} />
       </Routes>
     </Router>
   );
 }
-
-export default App;
 

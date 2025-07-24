@@ -71,6 +71,9 @@ app.use(cors({
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/documents', documentStorageRouter);
+app.get('/api/auth/status', (req, res) => {
+   res.json({ authenticated: !!req.isAuthenticated() });
+});
 
 // Okta signin/signout logic
 app.use('/signin', passport.authenticate('oidc'));
@@ -89,14 +92,6 @@ app.post('/signout', (req, res) => {
 
 app.use('/authorization-code/callback',
     passport.authenticate('oidc', { failureMessage: true, failWithError: true }),
-    (req, res) => {
-        res.redirect('/upload');
-    }
-);
-
-app.get(
-    '/upload',
-    ensureSignedIn,
     (req, res) => {
         res.redirect('http://localhost:3000/upload');
     }

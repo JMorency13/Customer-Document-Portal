@@ -85,7 +85,7 @@ function FileUpload(props) {
     const formData = new FormData();
     formData.append('file', fileObj.file);
 
-    fetch('http://localhost:5001/documents/upload', {
+    fetch('http://localhost:5000/documents/upload', {
       method: 'POST',
       body: formData,
     })
