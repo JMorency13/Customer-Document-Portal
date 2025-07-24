@@ -6,7 +6,7 @@ const { BlobServiceClient } = require('@azure/storage-blob');
 const { v4: uuidv4 } = require('uuid');
 const cors = require('cors');
 const metadataStore = require('./metadataStore');
-const { authenticateUser, authorizeDownload } = require('../middleware/authentication');
+const { ensureSignedIn } = require('../middleware/authentication');
 
 const upload = multer();
 router.use(cors());
@@ -53,7 +53,7 @@ router.post('/upload', upload.single('file'), async (req, res) => {
 });
 
 // Get Metadata
-router.get('/metadata', authenticateUser, async (req, res) => {
+router.get('/metadata', ensureSignedIn, async (req, res) => {
   const userId = req.user.id;
   const isAdmin = req.user.role === 'admin';
   const result = await metadataStore.getMetadata(userId, isAdmin);
@@ -61,7 +61,7 @@ router.get('/metadata', authenticateUser, async (req, res) => {
 });
 
 // File download
-router.get('/download/:blobName', authenticateUser, authorizeDownload, async (req, res) => {
+router.get('/download/:blobName', ensureSignedIn, async (req, res) => {
   const blobName = req.params.blobName;
   const blobClient = containerClient.getBlobClient(blobName);
 

@@ -79,26 +79,35 @@ function FileUpload(props) {
     accept: ACCEPTED_FORMATS.join(","),
     maxSize: MAX_FILE_SIZE,
   });
+ 
+  const handleUpload = () => {
+  props?.files.forEach((fileObj, index) => {
+    const formData = new FormData();
+    formData.append('file', fileObj.file);
 
-  const handleUpload = async () => {
-    const response = await uploadDocument(props?.files);
-    console.log("Upload response:", response);
-
-    props?.files.forEach((fileObj, index) => {
-      // Simulate upload progress
-      const interval = setInterval(() => {
-        setUploadProgress((prevProgress) => {
-          const progress = prevProgress[fileObj.name] || 0;
-          if (progress >= 100) {
-            clearInterval(interval);
-            return prevProgress;
-          }
-          return { ...prevProgress, [fileObj.name]: progress + 10 };
-        });
-      }, 500);
-    });
-  };
-
+    fetch('http://localhost:5001/documents/upload', {
+      method: 'POST',
+      body: formData,
+    })
+      .then(res => res.json())
+      .then(data => {
+        setUploadProgress((prevProgress) => ({
+          ...prevProgress,
+          [fileObj.name]: 100,
+        }));
+      })
+      .catch(err => {
+        setErrorMessages((prevErrors) => [
+          ...prevErrors,
+          {
+            id: Date.now() + Math.random(),
+            message: `Upload failed for ${fileObj.name}: ${err.message}`,
+          },
+        ]);
+      });
+  });
+};
+ 
   const handleRetry = (fileName) => {
     setUploadProgress((prevProgress) => ({
       ...prevProgress,
