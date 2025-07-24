@@ -4,6 +4,7 @@ var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 var cors = require('cors');
 const { ensureSignedIn } = require('./middleware/authentication');
+const documentStorageRouter = require('./routes/documentStorage');
 
 var app = express();
 
@@ -69,6 +70,7 @@ app.use(cors({
 
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
+app.use('/documents', documentStorageRouter);
 
 // Okta signin/signout logic
 app.use('/signin', passport.authenticate('oidc'));
