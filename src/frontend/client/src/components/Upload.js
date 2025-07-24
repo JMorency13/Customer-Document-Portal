@@ -16,7 +16,8 @@ import {
   TableRow,
   Paper,
 } from "@mui/material";
- 
+import { uploadDocument } from "../utils/services";
+
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 const ACCEPTED_FORMATS = [
   "application/pdf",
@@ -25,16 +26,16 @@ const ACCEPTED_FORMATS = [
   "application/vnd.openxmlformats-officedocument.presentationml.presentation", // PPTX
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", // XLSX
 ];
- 
+
 function FileUpload(props) {
   // const [files, setFiles] = useState([]);
   const [uploadProgress, setUploadProgress] = useState({});
   const [errorMessages, setErrorMessages] = useState([]);
- 
+
   const onDrop = (acceptedFiles, rejectedFiles) => {
     const validFiles = [];
     const errors = [];
- 
+
     rejectedFiles.forEach((file) => {
       if (file.errors[0].code === "file-too-large") {
         errors.push({
@@ -48,7 +49,7 @@ function FileUpload(props) {
         });
       }
     });
- 
+
     acceptedFiles.forEach((file) => {
       if (file.size <= MAX_FILE_SIZE && ACCEPTED_FORMATS.includes(file.type)) {
         validFiles.push({
@@ -65,21 +66,24 @@ function FileUpload(props) {
         });
       }
     });
- 
+
     if (errors.length > 0) {
       setErrorMessages((prevErrors) => [...prevErrors, ...errors]);
     }
- 
+
     props?.setFiles((prevFiles) => [...prevFiles, ...validFiles]);
   };
- 
+
   const { getRootProps, getInputProps } = useDropzone({
     onDrop,
     accept: ACCEPTED_FORMATS.join(","),
     maxSize: MAX_FILE_SIZE,
   });
- 
-  const handleUpload = () => {
+
+  const handleUpload = async () => {
+    const response = await uploadDocument(props?.files);
+    console.log("Upload response:", response);
+
     props?.files.forEach((fileObj, index) => {
       // Simulate upload progress
       const interval = setInterval(() => {
@@ -94,7 +98,7 @@ function FileUpload(props) {
       }, 500);
     });
   };
- 
+
   const handleRetry = (fileName) => {
     setUploadProgress((prevProgress) => ({
       ...prevProgress,
@@ -102,13 +106,13 @@ function FileUpload(props) {
     }));
     handleUpload();
   };
- 
+
   const handleSnackbarClose = (id) => {
     setErrorMessages((prevErrors) =>
       prevErrors.filter((error) => error.id !== id)
     );
   };
- 
+
   return (
     <Box p={2}>
       <Typography variant="h5" gutterBottom>
@@ -133,7 +137,7 @@ function FileUpload(props) {
           (Accepted formats: PDF, TXT, DOCX, PPTX, XLSX. Max size: 50MB)
         </Typography>
       </Box>
- 
+
       <TableContainer component={Paper} sx={{ mt: 2 }}>
         <Table>
           <TableHead>
@@ -190,7 +194,7 @@ function FileUpload(props) {
           </TableBody>
         </Table>
       </TableContainer>
- 
+
       {errorMessages.map((error, index) => (
         <Snackbar
           key={error.id}
@@ -210,7 +214,6 @@ function FileUpload(props) {
     </Box>
   );
 }
- 
+
 export default FileUpload;
- 
- 
+
