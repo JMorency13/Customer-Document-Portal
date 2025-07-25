@@ -26,7 +26,7 @@ const Layout = ({ children }) => {
         <Box display="flex" gap={1}>
           <Button href="/" color="inherit">Home</Button>
           <Button href="/upload" color="inherit">Upload</Button>
-          <Button href="/view" color="inherit">View Files</Button>
+          <Button href="/admin" color="inherit">View Files</Button>
           <Button
             href="http://localhost:5000/signin"
             variant="outlined"

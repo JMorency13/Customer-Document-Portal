@@ -3,8 +3,9 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 var cors = require('cors');
+require('dotenv').config();
 const { ensureSignedIn } = require('./middleware/authentication');
-const { ensureGroup } = require('./middleware/authorization');
+const { getUserGroups } = require('./middleware/authorization');
 const documentStorageRouter = require('./routes/documentStorage');
 
 var app = express();
@@ -46,8 +47,9 @@ passport.use('oidc', new Strategy({
     clientID: `${OKTA_CLIENT_ID}`,
     clientSecret: `${OKTA_CLIENT_SECRET}`,
     callbackURL: `http://localhost:${PORT}/authorization-code/callback`,
-    scope: 'openid profile'
+    scope: 'openid profile groups'
 }, (issuer, profile, done) => {
+    console.log(profile)
     return done(null, profile);
 }));
 
@@ -72,14 +74,19 @@ app.use(cors({
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/documents', documentStorageRouter);
-app.get('/api/auth/status', (req, res) => {
+
+app.get('/api/auth/status', async (req, res) => {
   if (!req.isAuthenticated()) {
     return res.json({ authenticated: false });
-  }
-  res.json({
-  authenticated: true,
-    groups: req.user.groups
-  });
+    }
+    try {
+        const userId = req.user.id;
+        const groups = await getUserGroups(userId);
+        console.log(groups)
+        res.json({ authenticated: true, userId, groups });
+    } catch (err) {
+        next(err);
+    }
 });
 
 // Okta signin/signout logic

@@ -1,14 +1,12 @@
-function ensureGroup(requiredGroups) {
-    return function (req, res, next) {
-        if (!req.isAuthenticated() || !req.user.groups) {
-            return res.status(401).json({ error: 'Not authenticated' });
-        }
-        const hasRole = requiredGroups.some(g => req.user.groups.includes(g));
-        if (!hasRole) {
-            return res.status(403).json({ error: 'Forbidden' });
-        }
-        next();
-    };
-}
+import axios from 'axios';
+import 'dotenv';
+const OKTA_DOMAIN = process.env.OKTA_DOMAIN;
+const OKTA_API_TOKEN = process.env.OKTA_API_TOKEN;
 
-module.exports = { ensureGroup };
+export async function getUserGroups(userId) {
+    const resp = await axios.get(
+        `https://${OKTA_DOMAIN}/api/v1/users/${userId}/groups`,
+        { headers: { Authorization: `SSWS ${OKTA_API_TOKEN}` } }
+    );
+    return resp.data.map(g => g.profile.name);
+}
