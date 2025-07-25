@@ -4,6 +4,7 @@ var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 var cors = require('cors');
 const { ensureSignedIn } = require('./middleware/authentication');
+const { ensureGroup } = require('./middleware/authorization');
 const documentStorageRouter = require('./routes/documentStorage');
 
 var app = express();
@@ -72,7 +73,13 @@ app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/documents', documentStorageRouter);
 app.get('/api/auth/status', (req, res) => {
-   res.json({ authenticated: !!req.isAuthenticated() });
+  if (!req.isAuthenticated()) {
+    return res.json({ authenticated: false });
+  }
+  res.json({
+  authenticated: true,
+    groups: req.user.groups
+  });
 });
 
 // Okta signin/signout logic

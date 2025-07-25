@@ -80,13 +80,12 @@ function UploadComponent() {
 
 
   const handleUpload = () => {
-    props?.files.forEach((fileObj, index) => {
+    files.forEach((fileObj) => {
       const formData = new FormData();
-      formData.append('file', fileObj.file);
-    
+      formData.append("file", fileObj.file);
 
-      fetch('http://localhost:5000/documents/upload', {
-        method: 'POST',
+      fetch("http://localhost:5000/documents/upload", {
+        method: "POST",
         body: formData,
       })
         .then(res => res.json())
