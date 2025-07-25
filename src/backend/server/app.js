@@ -7,6 +7,7 @@ require('dotenv').config();
 const { ensureSignedIn } = require('./middleware/authentication');
 const { getUserGroups } = require('./middleware/authorization');
 const documentStorageRouter = require('./routes/documentStorage');
+const uploadRouter = require('./routes/upload'); // <-- Add this line
 
 var app = express();
 
@@ -74,6 +75,7 @@ app.use(cors({
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/documents', documentStorageRouter);
+app.use('/upload', uploadRouter); // <-- Add this line
 
 app.get('/api/auth/status', async (req, res) => {
   if (!req.isAuthenticated()) {

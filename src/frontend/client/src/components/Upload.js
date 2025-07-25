@@ -79,33 +79,54 @@ function UploadComponent() {
   });
 
 
-  const handleUpload = () => {
-    files.forEach((fileObj) => {
-      const formData = new FormData();
-      formData.append("file", fileObj.file);
+  
 
-      fetch("http://localhost:5000/documents/upload", {
-        method: "POST",
-        body: formData,
-      })
-        .then(res => res.json())
-        .then(data => {
-          setUploadProgress((prevProgress) => ({
-            ...prevProgress,
-            [fileObj.name]: 100,
-          }));
-        })
-        .catch(err => {
+const handleUpload = () => {
+  files.forEach((fileObj) => {
+    const formData = new FormData();
+    formData.append("file", fileObj.file);
+
+    fetch("http://localhost:5000/upload", { // <-- Use your backend upload endpoint
+      method: "POST",
+      body: formData,
+    })
+      .then(async res => {
+        const data = await res.json();
+        setUploadProgress((prevProgress) => ({
+          ...prevProgress,
+          [fileObj.name]: 100,
+        }));
+
+        // Show backend message (malware, unsupported, or success)
+        if (!res.ok) {
           setErrorMessages((prevErrors) => [
             ...prevErrors,
             {
               id: Date.now() + Math.random(),
-              message: `Upload failed for ${fileObj.name}: ${err.message}`,
+              message: data.message || data.error || "Upload failed.",
             },
           ]);
-        });
-    });
-  };
+        } else {
+          setErrorMessages((prevErrors) => [
+            ...prevErrors,
+            {
+              id: Date.now() + Math.random(),
+              message: data.message || "Upload successful.",
+            },
+          ]);
+        }
+      })
+      .catch(err => {
+        setErrorMessages((prevErrors) => [
+          ...prevErrors,
+          {
+            id: Date.now() + Math.random(),
+            message: `Upload failed for ${fileObj.name}: ${err.message}`,
+          },
+        ]);
+      });
+  });
+};
 
   const handleRetry = (fileName) => {
     setUploadProgress((prev) => ({ ...prev, [fileName]: 0 }));
