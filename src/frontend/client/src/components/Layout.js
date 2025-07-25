@@ -3,7 +3,7 @@ import { Box, Typography, Button } from "@mui/material";
 
 const Layout = ({ children }) => {
   return (
-    <Box sx={{ backgroundColor: "#f4f6f8", minHeight: "100vh" }}>
+    <Box sx={{ backgroundColor: "transparent", minHeight: "100vh", m: 0, p: 0 }}>
       {/* Header */}
       <Box
         sx={{
@@ -45,7 +45,7 @@ const Layout = ({ children }) => {
       </Box>
 
       {/* Page Content */}
-      <Box sx={{ p: 4 }}>
+      <Box sx={{ p: 0 }}>
         {children}
       </Box>
     </Box>
@@ -53,3 +53,4 @@ const Layout = ({ children }) => {
 };
 
 export default Layout;
+
