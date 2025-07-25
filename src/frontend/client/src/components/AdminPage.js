@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   Typography,
   Container,
@@ -14,31 +14,29 @@ import {
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import Layout from "../components/Layout";
 
-const mockDocuments = [
-  {
-    id: 1,
-    fileName: "contract_q2.pdf",
-    uploadedBy: "john.doe@ryder.com",
-    uploadDate: "2025-07-20",
-    fileUrl: "/documents/contract_q2.pdf",
-  },
-  {
-    id: 2,
-    fileName: "invoice_ryder.xlsx",
-    uploadedBy: "jane.smith@ryder.com",
-    uploadDate: "2025-07-21",
-    fileUrl: "/documents/invoice_ryder.xlsx",
-  },
-  {
-    id: 3,
-    fileName: "compliance_form.docx",
-    uploadedBy: "admin@ryder.com",
-    uploadDate: "2025-07-22",
-    fileUrl: "/documents/compliance_form.docx",
-  },
-];
-
 const AdminPage = () => {
+  const [documents, setDocuments] = useState([]);
+
+  useEffect(() => {
+    fetch("http://localhost:5000/documents/metadata", { credentials: "include" })
+      .then((res) => res.json())
+      .then((data) => setDocuments(data))
+      .catch(() => setDocuments([]));
+  }, []);
+
+  // Preview handler: fetch SAS URL and open in new tab
+  const handlePreview = async (blobName) => {
+    try {
+      const res = await fetch(`http://localhost:5000/documents/download/${blobName}`, {
+        credentials: "include",
+      });
+      const data = await res.json();
+      window.open(data.downloadUrl, "_blank", "noopener,noreferrer");
+    } catch (err) {
+      alert("Failed to fetch preview link.");
+    }
+  };
+
   return (
     <Layout>
       <Container maxWidth="lg" sx={{ pt: 6, pb: 10 }}>
@@ -62,16 +60,18 @@ const AdminPage = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {mockDocuments.map((doc) => (
-                <TableRow key={doc.id}>
+              {documents.map((doc, idx) => (
+                <TableRow key={idx}>
                   <TableCell>{doc.fileName}</TableCell>
-                  <TableCell>{doc.uploadedBy}</TableCell>
-                  <TableCell>{doc.uploadDate}</TableCell>
+                  <TableCell>{doc.uploaderId || "Unknown"}</TableCell>
+                  <TableCell>
+                    {doc.uploadTime
+                      ? new Date(doc.uploadTime).toLocaleDateString()
+                      : "Unknown"}
+                  </TableCell>
                   <TableCell align="right">
                     <IconButton
-                      href={doc.fileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      onClick={() => handlePreview(doc.blobName)}
                       color="primary"
                     >
                       <VisibilityIcon />
@@ -79,7 +79,7 @@ const AdminPage = () => {
                   </TableCell>
                 </TableRow>
               ))}
-              {mockDocuments.length === 0 && (
+              {documents.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} align="center">
                     No documents found.
