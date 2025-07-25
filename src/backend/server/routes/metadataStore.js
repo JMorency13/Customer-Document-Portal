@@ -1,26 +1,27 @@
-const { BlobSASPermissions, generateBlobSASQueryParameters } = require('@azure/storage-blob');
+const { BlobSASPermissions, generateBlobSASQueryParameters, StorageSharedKeyCredential } = require('@azure/storage-blob');
+const accountName = process.env.AZURE_STORAGE_ACCOUNT_NAME;
+const accountKey = process.env.AZURE_STORAGE_KEY;
+const sharedKeyCredential = new StorageSharedKeyCredential(accountName, accountKey);
 
 module.exports = {
   async saveMetadata(metadata) {
-    // TODO: Save metadata to database or file
     return true;
   },
   async getMetadata(userId, isAdmin) {
-    // TODO: Retrieve metadata from database or file
-    return [];
+    if (isAdmin) {
+      return metadataList;
+    }
+    // Otherwise, filter by uploaderId
+    return metadataList.filter(m => m.uploaderId === userId);
   },
   async generateSasUrl(blobClient, expiresOn) {
-    const { accountName } = blobClient.containerClient.blobServiceClient.credential;
     const containerName = blobClient.containerName;
     const blobName = blobClient.name;
-
-    // You need your Azure Storage account key from environment variables
-    const sharedKeyCredential = blobClient.containerClient.blobServiceClient.credential;
 
     const sasParams = generateBlobSASQueryParameters({
       containerName,
       blobName,
-      permissions: BlobSASPermissions.parse("r"), // "r" for read
+      permissions: BlobSASPermissions.parse("r"),
       expiresOn,
     }, sharedKeyCredential);
 

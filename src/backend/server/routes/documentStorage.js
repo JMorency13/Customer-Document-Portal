@@ -9,7 +9,6 @@ const metadataStore = require('./metadataStore');
 const { ensureSignedIn } = require('../middleware/authentication');
 
 const upload = multer();
-router.use(cors());
 router.use(express.json());
 
 const containerName = process.env.CONTAINER_NAME;
@@ -56,8 +55,22 @@ router.post('/upload', upload.single('file'), async (req, res) => {
 router.get('/metadata', ensureSignedIn, async (req, res) => {
   const userId = req.user.id;
   const isAdmin = req.user.role === 'admin';
-  const result = await metadataStore.getMetadata(userId, isAdmin);
-  res.json(result);
+  try {
+    const blobs = [];
+    for await (const blob of containerClient.listBlobsFlat()) {
+      blobs.push({
+        fileName: blob.name,
+        fileType: blob.properties.contentType || "unknown",
+        uploadTime: blob.properties.createdOn || blob.properties.lastModified,
+        uploaderId: "unknown",
+        status: "Success",
+        blobName: blob.name,
+      });
+    }
+    res.json(blobs);
+  } catch (err) {
+    res.status(500).json({ message: "Failed to list blobs", error: err.message });
+  }
 });
 
 // File download
