@@ -80,10 +80,10 @@ function UploadComponent() {
 
 
   const handleUpload = () => {
-    props?.files.forEach((fileObj, index) => {
+    files.forEach((fileObj) => {
       const formData = new FormData();
-      formData.append('file', fileObj.file);
-    
+      formData.append("file", fileObj.file);
+
 
       fetch('http://localhost:5000/documents/upload', {
         method: 'POST',
@@ -127,15 +127,24 @@ function UploadComponent() {
         <Box
           {...getRootProps()}
           sx={{
-            border: "2px dashed #ccc",
-            borderRadius: "8px",
-            padding: "20px",
+            border: "2px dashed #bdbdbd",
+            borderRadius: "12px",
+            padding: "36px 32px",
             textAlign: "center",
             cursor: "pointer",
             mb: 2,
+            backgroundColor: "#fff",
+            width: 500,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            boxShadow: 2,
+            mx: "auto", // centers horizontally
+            mt: 6
           }}
         >
           <input {...getInputProps()} />
+          <CloudUploadIcon sx={{ fontSize: 48, color: "#1976d2", mb: 1 }} />
           <Typography>
             Drag and drop files here, or click to select files
           </Typography>
@@ -157,73 +166,73 @@ function UploadComponent() {
           Upload Files
         </Button>
 
-      <TableContainer component={Paper} sx={{ mt: 2 }}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>Filename</TableCell>
-              <TableCell>File Type</TableCell>
-              <TableCell>File Size (MB)</TableCell>
-              <TableCell>Status</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {files.map((fileObj, index) => (
-              <TableRow key={index}>
-                <TableCell>
-                  <TextField
-                    variant="outlined"
-                    size="small"
-                    fullWidth
-                    value={fileObj.name}
-                    onChange={(e) => {
-                      const newFiles = [...files];
-                      newFiles[index].name = e.target.value;
-                      setFiles(newFiles);
-                    }}
-                  />
-                </TableCell>
-                <TableCell>{fileObj.type}</TableCell>
-                <TableCell>{(fileObj.size / (1024 * 1024)).toFixed(2)}</TableCell>
-                <TableCell>
-                  {uploadProgress[fileObj.name] === 100 ? (
-                    <Typography variant="body2" color="green">
-                      Upload Complete
-                    </Typography>
-                  ) : (
-                    <>
-                      <LinearProgress
-                        variant="determinate"
-                        value={uploadProgress[fileObj.name] || 0}
-                        sx={{ mb: 1 }}
-                      />
-                      <Button variant="text" onClick={() => handleRetry(fileObj.name)}>
-                        Retry
-                      </Button>
-                    </>
-                  )}
-                </TableCell>
+        <TableContainer component={Paper} sx={{ mt: 2 }}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Filename</TableCell>
+                <TableCell>File Type</TableCell>
+                <TableCell>File Size (MB)</TableCell>
+                <TableCell>Status</TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
+            </TableHead>
+            <TableBody>
+              {files.map((fileObj, index) => (
+                <TableRow key={index}>
+                  <TableCell>
+                    <TextField
+                      variant="outlined"
+                      size="small"
+                      fullWidth
+                      value={fileObj.name}
+                      onChange={(e) => {
+                        const newFiles = [...files];
+                        newFiles[index].name = e.target.value;
+                        setFiles(newFiles);
+                      }}
+                    />
+                  </TableCell>
+                  <TableCell>{fileObj.type}</TableCell>
+                  <TableCell>{(fileObj.size / (1024 * 1024)).toFixed(2)}</TableCell>
+                  <TableCell>
+                    {uploadProgress[fileObj.name] === 100 ? (
+                      <Typography variant="body2" color="green">
+                        Upload Complete
+                      </Typography>
+                    ) : (
+                      <>
+                        <LinearProgress
+                          variant="determinate"
+                          value={uploadProgress[fileObj.name] || 0}
+                          sx={{ mb: 1 }}
+                        />
+                        <Button variant="text" onClick={() => handleRetry(fileObj.name)}>
+                          Retry
+                        </Button>
+                      </>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
 
-      {errorMessages.map((error, index) => (
-        <Snackbar
-          key={error.id}
-          open={true}
-          autoHideDuration={6000}
-          onClose={() => handleSnackbarClose(error.id)}
-          anchorOrigin={{ vertical: "top", horizontal: "right" }}
-          sx={{ top: `${8 + index * 60}px !important` }}
-        >
-          <Alert onClose={() => handleSnackbarClose(error.id)} severity="error">
-            {error.message}
-          </Alert>
-        </Snackbar>
-      ))}
-    </Box>
+        {errorMessages.map((error, index) => (
+          <Snackbar
+            key={error.id}
+            open={true}
+            autoHideDuration={6000}
+            onClose={() => handleSnackbarClose(error.id)}
+            anchorOrigin={{ vertical: "top", horizontal: "right" }}
+            sx={{ top: `${8 + index * 60}px !important` }}
+          >
+            <Alert onClose={() => handleSnackbarClose(error.id)} severity="error">
+              {error.message}
+            </Alert>
+          </Snackbar>
+        ))}
+      </Box>
     </Layout >
   );
 }
